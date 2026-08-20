@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Our Love Story ❤️</title>
+  
+  <!-- Romantic Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- React 18 & Babel for Modern Component Architecture -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Floating Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- Particle Canvas Layer -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- React Root Container -->
+  <div id="root"></div>
+
+  <!-- React Proposal Application -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // ==========================================================================
+    // 1. WEB AUDIO SYNTHESIZER WITH GAIN & LOCALSTORAGE SYNC
+    // ==========================================================================
+    let audioCtx = null;
+    let audioGainNode = null;
+    let baseVolume = 0.5; // Default volume slider setting
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+          audioGainNode = audioCtx.createGain();
+          // Load volume from localStorage if set
+          const savedVol = localStorage.getItem('romanticProposal_musicVolume');
+          if (savedVol !== null) {
+            baseVolume = parseFloat(savedVol);
+          }
+          audioGainNode.gain.setValueAtTime(baseVolume * 0.15, audioCtx.currentTime); // keep max gain safe
+          audioGainNode.connect(audioCtx.destination);
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function setSynthVolume(val) {
+      baseVolume = val;
+      localStorage.setItem('romanticProposal_musicVolume', val);
+      if (audioGainNode && audioCtx) {
+        audioGainNode.gain.setValueAtTime(val * 0.15, audioCtx.currentTime);
+      }
+    }
+
+    function playTone(freq, duration = 2.0, delay = 0) {
+      const ctx = getAudioContext();
+      if (!ctx || !audioGainNode) return;
+      try {
+        const st = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const noteGain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, st);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1200, st);
+        filter.frequency.exponentialRampToValueAtTime(300, st + duration);
+
+        noteGain.gain.setValueAtTime(0.001, st);
+        noteGain.gain.linearRampToValueAtTime(0.5, st + 0.05); // local gain relative to master node
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, st + duration);
+
+        osc.connect(filter);
+        filter.connect(noteGain);
+        noteGain.connect(audioGainNode); // connects to master gain node
+
+        osc.start(st);
+        osc.stop(st + duration + 0.1);
+      } catch(e) {}
+    }
+
+    function playYesChime(count) {
+      const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 1046.50];
+      const baseFreq = scale[Math.min(count - 1, scale.length - 1)];
+      [baseFreq, baseFreq * 1.25, baseFreq * 1.5].forEach((f, idx) => {
+        playTone(f, 1.6, idx * 0.07);
+      });
+    }
+
+    function playGrandCelebrationAudio() {
+      const melody = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00];
+      melody.forEach((f, idx) => {
+        playTone(f, 2.5, idx * 0.09);
+      });
+    }
+
+    function playEscapeSwoosh() {
+      const ctx = getAudioContext();
+      if (!ctx || !audioGainNode) return;
+      try {
+        const osc = ctx.createOscillator();
+        const swooshGain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(450, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.2);
+
+        swooshGain.gain.setValueAtTime(0.2, ctx.currentTime);
+        swooshGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+
+        osc.connect(swooshGain);
+        swooshGain.connect(audioGainNode);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } catch(e) {}
+    }
+
+    // ==========================================================================
+    // 2. CANVAS PARTICLE & CONFETTI ENGINE (DYNAMIC HEARTS & SPARKLES)
+    // ==========================================================================
+    function setupCanvasParticles() {
+      const canvas = document.getElementById('particleCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const particles = [];
+      const burstParticles = [];
+
+      class HeartParticle {
+        constructor() { this.reset(true); }
+        reset(init = false) {
+          this.x = Math.random() * w;
+          this.y = init ? Math.random() * h : h + 20;
+          this.size = Math.random() * 12 + 8;
+          this.speedY = -(Math.random() * 0.7 + 0.3);
+          this.speedX = (Math.random() - 0.5) * 0.6;
+          this.opacity = Math.random() * 0.5 + 0.2;
+          this.rotation = Math.random() * Math.PI * 2;
+          this.rotSpeed = (Math.random() - 0.5) * 0.02;
+          this.color = ['rgba(255, 77, 109, ', 'rgba(255, 117, 143, ', 'rgba(255, 179, 193, ', 'rgba(255, 209, 102, '][Math.floor(Math.random() * 4)];
+        }
+        update() {
+          this.y += this.speedY;
+          this.x += this.speedX;
+          this.rotation += this.rotSpeed;
+          if (this.y < -30) this.reset();
+        }
+        draw() {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rotation);
+          ctx.fillStyle = this.color + this.opacity + ')';
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = this.color + '0.5)';
+          const s = this.size * 0.06;
+          ctx.beginPath();
+          ctx.moveTo(0, s * -4);
+          ctx.bezierCurveTo(s * 5, s * -10, s * 10, s * -2, 0, s * 8);
+          ctx.bezierCurveTo(s * -10, s * -2, s * -5, s * -10, 0, s * -4);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      class BurstConfetti {
+        constructor(x, y, isFinal = false, forceColor = null) {
+          this.x = x;
+          this.y = y;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (Math.random() * 10 + 5) * (isFinal ? 1.4 : 1);
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed - (isFinal ? 4 : 2);
+          this.gravity = 0.16;
+          this.friction = 0.96;
+          this.size = Math.random() * 16 + 10;
+          this.alpha = 1;
+          this.decay = Math.random() * 0.015 + 0.008;
+          this.rotation = Math.random() * Math.PI * 2;
+          this.rotSpeed = (Math.random() - 0.5) * 0.12;
+          this.color = forceColor || ['#ff0054', '#ff5400', '#ffbd00', '#9e0059', '#ff4d6d', '#ff758f', '#ffffff', '#ffd166'][Math.floor(Math.random() * 8)];
+        }
+        update() {
+          this.vx *= this.friction;
+          this.vy = this.vy * this.friction + this.gravity;
+          this.x += this.vx;
+          this.y += this.vy;
+          this.rotation += this.rotSpeed;
+          this.alpha -= this.decay;
+        }
+        draw() {
+          if (this.alpha <= 0) return;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, this.alpha);
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rotation);
+          ctx.fillStyle = this.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = this.color;
+          const s = this.size * 0.06;
+          ctx.beginPath();
+          ctx.moveTo(0, s * -4);
+          ctx.bezierCurveTo(s * 5, s * -10, s * 10, s * -2, 0, s * 8);
+          ctx.bezierCurveTo(s * -10, s * -2, s * -5, s * -10, 0, s * -4);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      for (let i = 0; i < 35; i++) particles.push(new HeartParticle());
+
+      window.triggerConfetti = (originX, originY, count = 40, isFinal = false, color = null) => {
+        for (let i = 0; i < count; i++) {
+          burstParticles.push(new BurstConfetti(originX, originY, isFinal, color));
+        }
+      };
+
+      function render() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => { p.update(); p.draw(); });
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          burstParticles[i].update();
+          burstParticles[i].draw();
+          if (burstParticles[i].alpha <= 0) burstParticles.splice(i, 1);
+        }
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    // ==========================================================================
+    // 3. REACT MAIN PROPOSAL APPLICATION
+    // ==========================================================================
+      function ProposalApp() {
+        // Stages: 'form' | 'notification' | 'proposal' | 'finale_fade' | 'finale_walk' | 'finale_formation' | 'finale_disappearance' | 'finale_opening' | 'finale_messages'
+        const [appStage, setAppStage] = useState('form');
+        const [partnerName, setPartnerName] = useState('Soundharya');
+        
+        // Form States
+        const [fatherName, setFatherName] = useState('');
+      const [motherName, setMotherName] = useState('');
+      const [sisterName, setSisterName] = useState('');
+      const [proposerName, setProposerName] = useState('');
+      const [personalMessage, setPersonalMessage] = useState('');
+
+      // Panda Notification States
+      const [notifyStep, setNotifyStep] = useState(0);
+      const [showNotifyBtn, setShowNotifyBtn] = useState(false);
+
+      // Proposal States
+      const [yesCount, setYesCount] = useState(0);
+      const [pandaState, setPandaState] = useState('idle'); 
+      const [isBlinking, setIsBlinking] = useState(false);
+      const [floatingMessages, setFloatingMessages] = useState([]);
+      const [noButtonPos, setNoButtonPos] = useState(null);
+      const [escapeMessage, setEscapeMessage] = useState(null);
+      const [escapeMsgPos, setEscapeMsgPos] = useState({ x: 0, y: 0 });
+      
+      // Music Play/Volume States
+      const [isPlayingMusic, setIsPlayingMusic] = useState(false);
+      const [musicVolume, setMusicVolume] = useState(baseVolume);
+
+      const noBtnRef = useRef(null);
+      const yesBtnRef = useRef(null);
+
+      // Evasive phrases for NO button
+      const escapeQuotes = [
+        "Nice Try 😜",
+        "Not This Time ❤️",
+        "Wrong Choice Detected 🚫",
+        "Catch Me If You Can 😆",
+        "The Universe Says YES 🌍❤️",
+        "Error 404: 'No' Not Found 😉",
+        "Destiny won't allow this! ✨"
+      ];
+
+      // Romantic Reaction Quotes for YES Clicks
+      const yesQuotes = [
+        "Aww ❤️",
+        "That's What I Wanted 😍",
+        "Keep Going 💕",
+        "You Make Me Happy ❤️",
+        "My Heart is Fluttering 💓",
+        "Best Decision Ever! 💍",
+        "I Love You So Much! 💖"
+      ];
+
+      // Sync Music state from Page 1 on mount
+      useEffect(() => {
+        setupCanvasParticles();
+        
+        // Retrieve entered partner name
+        const savedPartner = localStorage.getItem('romanticProposal_partnerName');
+        if (savedPartner && savedPartner.trim()) {
+          setPartnerName(savedPartner.trim());
+        }
+
+        // Sync background music state from localStorage if active
+        const savedPlayState = localStorage.getItem('romanticProposal_musicPlaying');
+        if (savedPlayState === 'true') {
+          getAudioContext();
+          setIsPlayingMusic(true);
+        }
+
+        const blinkInterval = setInterval(() => {
+          setIsBlinking(true);
+          setTimeout(() => setIsBlinking(false), 180);
+        }, 3400);
+
+        return () => clearInterval(blinkInterval);
+      }, []);
+
+      // Music playing loop
+      useEffect(() => {
+        let musicTimer = null;
+        if (isPlayingMusic) {
+          localStorage.setItem('romanticProposal_musicPlaying', 'true');
+          const chords = [
+            [261.63, 329.63, 392.00, 493.88, 587.33], // Cmaj9
+            [220.00, 261.63, 329.63, 392.00, 493.88], // Am9
+            [174.61, 261.63, 329.63, 349.23, 440.00], // Fmaj7
+            [196.00, 261.63, 293.66, 392.00, 523.25]  // Gsus4
+          ];
+          let step = 0;
+          const playLoop = () => {
+            const notes = chords[step];
+            step = (step + 1) % chords.length;
+            notes.forEach((freq, idx) => {
+              playTone(freq, 3.2, idx * 0.32);
+            });
+          };
+          playLoop();
+          musicTimer = setInterval(playLoop, 3600);
+        } else {
+          localStorage.setItem('romanticProposal_musicPlaying', 'false');
+        }
+        return () => { if (musicTimer) clearInterval(musicTimer); };
+      }, [isPlayingMusic]);
+
+      // Timed panda notification steps
+      useEffect(() => {
+        if (appStage === 'notification') {
+          const textTimers = [
+            setTimeout(() => setNotifyStep(1), 2000), 
+            setTimeout(() => setNotifyStep(2), 4000), 
+            setTimeout(() => setNotifyStep(3), 6000), 
+            setTimeout(() => setShowNotifyBtn(true), 8000) 
+          ];
+          return () => textTimers.forEach(clearTimeout);
+        }
+      }, [appStage]);
+
+      // Evasive runaway check
+      const evadeNoButton = useCallback((e) => {
+        if (appStage !== 'proposal') return;
+        playEscapeSwoosh();
+
+        const btnWidth = 140;
+        const btnHeight = 55;
+        const padding = 25;
+        const topSafe = 100;
+        const maxW = window.innerWidth - btnWidth - padding;
+        const maxH = window.innerHeight - btnHeight - padding;
+
+        let newX = Math.floor(Math.random() * (maxW - padding) + padding);
+        let newY = Math.floor(Math.random() * (maxH - topSafe) + topSafe);
+
+        const clientX = e?.clientX || e?.touches?.[0]?.clientX || window.innerWidth / 2;
+        const clientY = e?.clientY || e?.touches?.[0]?.clientY || window.innerHeight / 2;
+
+        if (Math.hypot(newX - clientX, newY - clientY) < 160) {
+          newX = (newX + window.innerWidth / 2) % maxW;
+          newY = (newY + window.innerHeight / 2) % maxH;
+          if (newY < topSafe) newY = topSafe + 20;
+        }
+
+        setNoButtonPos({ x: newX, y: newY });
+
+        const randomQuote = escapeQuotes[Math.floor(Math.random() * escapeQuotes.length)];
+        setEscapeMessage(randomQuote);
+        setEscapeMsgPos({
+          x: Math.min(Math.max(20, newX - 30), window.innerWidth - 220),
+          y: Math.max(70, newY - 45)
+        });
+
+        setTimeout(() => setEscapeMessage(null), 1800);
+      }, [appStage]);
+
+      // Mouse Proximity trigger
+      useEffect(() => {
+        const handleMouseMove = (e) => {
+          if (!noBtnRef.current || appStage !== 'proposal') return;
+          const rect = noBtnRef.current.getBoundingClientRect();
+          const btnCenterX = rect.left + rect.width / 2;
+          const btnCenterY = rect.top + rect.height / 2;
+          const distance = Math.hypot(e.clientX - btnCenterX, e.clientY - btnCenterY);
+
+          if (distance < 85) {
+            evadeNoButton(e);
+          }
+        };
+
+        const handleTouchMove = (e) => {
+          if (!noBtnRef.current || appStage !== 'proposal') return;
+          const touch = e.touches[0];
+          if (!touch) return;
+          const rect = noBtnRef.current.getBoundingClientRect();
+          const btnCenterX = rect.left + rect.width / 2;
+          const btnCenterY = rect.top + rect.height / 2;
+          const distance = Math.hypot(touch.clientX - btnCenterX, touch.clientY - btnCenterY);
+
+          if (distance < 90) {
+            evadeNoButton(touch);
+          }
+        };
+
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('touchmove', handleTouchMove);
+        return () => {
+          window.removeEventListener('mousemove', handleMouseMove);
+          window.removeEventListener('touchmove', handleTouchMove);
+        };
+      }, [evadeNoButton, appStage]);
+
+      // Form submission
+      const handleFormSubmit = (e) => {
+        e.preventDefault();
+        if (!fatherName || !motherName || !proposerName) {
+          alert("Please fill in the required fields to continue ❤️");
+          return;
+        }
+        localStorage.setItem('romanticProposal_proposerName', proposerName.trim());
+        setAppStage('notification');
+        if (!isPlayingMusic) {
+          getAudioContext();
+          setIsPlayingMusic(true);
+        }
+      };
+
+      // Handle YES button clicked
+      const handleYesClick = () => {
+        const newCount = yesCount + 1;
+        setYesCount(newCount);
+
+        const rect = yesBtnRef.current ? yesBtnRef.current.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height / 2;
+
+        if (newCount < 7) {
+          playYesChime(newCount);
+          if (window.triggerConfetti) {
+            window.triggerConfetti(originX, originY, 40);
+          }
+          setPandaState('happy');
+          setTimeout(() => setPandaState('idle'), 1200);
+
+          const reactionText = yesQuotes[newCount - 1] || "I Love You! 💕";
+          const newToast = {
+            id: Date.now() + Math.random(),
+            text: reactionText,
+            x: originX + (Math.random() - 0.5) * 140 - 60,
+            y: originY - 60
+          };
+          setFloatingMessages(prev => [...prev, newToast]);
+          setTimeout(() => {
+            setFloatingMessages(prev => prev.filter(m => m.id !== newToast.id));
+          }, 2400);
+        } else {
+          // ================= 7-STAGE CINEMATIC FINALE =================
+          playGrandCelebrationAudio();
+          setAppStage('finale_fade');
+          setPandaState('dancing');
+
+          // Stage 1: Massive heart explosion
+          if (window.triggerConfetti) {
+            window.triggerConfetti(window.innerWidth / 2, window.innerHeight / 2, 200, true);
+          }
+
+          // Stage 2: Character Entrance (silhouettes walk carrying white heart halves)
+          setTimeout(() => {
+            setAppStage('finale_walk');
+            
+            // Stage 3: Heart Formation (connected pure white heart)
+            setTimeout(() => {
+              setAppStage('finale_formation');
+              if (window.triggerConfetti) {
+                // Burst white sparkles
+                window.triggerConfetti(window.innerWidth / 2, window.innerHeight / 2 - 80, 100, true, '#ffffff');
+              }
+
+              // Stage 4: Character Disappearance (silhouettes fade away, heart stays)
+              setTimeout(() => {
+                setAppStage('finale_disappearance');
+
+                // Stage 5: Heart Opening Animation (doors split open)
+                setTimeout(() => {
+                  setAppStage('finale_opening');
+                  if (window.triggerConfetti) {
+                    // Emerge white sparkles from heart center
+                    window.triggerConfetti(window.innerWidth / 2, window.innerHeight / 2, 80, true, '#ffffff');
+                  }
+
+                  // Stage 6 & 7: Message Reveal & Names
+                  setTimeout(() => {
+                    setAppStage('finale_messages');
+                  }, 2000);
+
+                }, 2000); // 2s character fade duration
+
+              }, 3500); // Fades characters after 3.5s
+
+            }, 6500); // walk duration
+
+          }, 2000); // fade duration
+        }
+      };
+
+      const handleVolumeChange = (e) => {
+        const val = parseFloat(e.target.value);
+        setMusicVolume(val);
+        setSynthVolume(val);
+      };
+
+      const handleMusicToggle = () => {
+        getAudioContext();
+        setIsPlayingMusic(!isPlayingMusic);
+      };
+
+      return (
+        <div className="proposal-app-root">
+          
+          {/* Audio Controls Bar (Muted during the heart union scene) */}
+          {!appStage.startsWith('finale_') && (
+            <header className="top-nav">
+              <a href="index.html" className="brand-subtle">
+                <span className="sparkle-icon">✨</span>
+                <span>Our Love Journey</span>
+              </a>
+
+              {/* Music Widget with Volume controls */}
+              <div className={`music-controls-container ${isPlayingMusic ? 'playing' : ''}`}>
+                <button 
+                  className="music-pill"
+                  onClick={handleMusicToggle}
+                  title="Toggle Romantic Music"
+                >
+                  <div className="music-visualizer">
+                    <span className="bar bar-1"></span>
+                    <span className="bar bar-2"></span>
+                    <span className="bar bar-3"></span>
+                    <span className="bar bar-4"></span>
+                  </div>
+                  <span className="music-label">{isPlayingMusic ? 'Mute' : 'Play Music 🎵'}</span>
+                </button>
+                <input 
+                  type="range"
+                  className="music-volume-slider"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={musicVolume}
+                  onChange={handleVolumeChange}
+                  title="Adjust Music Volume"
+                />
+              </div>
+            </header>
+          )}
+
+          <main className="proposal-wrapper">
+
+            {/* STAGE 1: PERSONAL DETAILS FORM */}
+            {appStage === 'form' && (
+              <div className="proposal-form-card">
+                <h1 className="details-form-title">Getting To Know You Better</h1>
+                <p className="details-form-sub">A quick sweet check before we take the next step... ❤️</p>
+                
+                <form onSubmit={handleFormSubmit}>
+                  <div className="romantic-form-group">
+                    <label className="romantic-form-label">Father's Name *</label>
+                    <input 
+                      type="text" 
+                      className="romantic-form-input" 
+                      value={fatherName} 
+                      onChange={(e) => setFatherName(e.target.value)} 
+                      placeholder="Father's Name" 
+                      required
+                    />
+                  </div>
+
+                  <div className="romantic-form-group">
+                    <label className="romantic-form-label">Mother's Name *</label>
+                    <input 
+                      type="text" 
+                      className="romantic-form-input" 
+                      value={motherName} 
+                      onChange={(e) => setMotherName(e.target.value)} 
+                      placeholder="Mother's Name" 
+                      required
+                    />
+                  </div>
+
+                  <div className="romantic-form-group">
+                    <label className="romantic-form-label">Sister's Name (Optional)</label>
+                    <input 
+                      type="text" 
+                      className="romantic-form-input" 
+                      value={sisterName} 
+                      onChange={(e) => setSisterName(e.target.value)} 
+                      placeholder="Sister's Name (Optional)" 
+                    />
+                  </div>
+
+                  <div className="romantic-form-group">
+                    <label className="romantic-form-label">Your Beautiful Name *</label>
+                    <input 
+                      type="text" 
+                      className="romantic-form-input" 
+                      value={proposerName} 
+                      onChange={(e) => setProposerName(e.target.value)} 
+                      placeholder="Your Name (Proposer)" 
+                      required
+                    />
+                  </div>
+
+                  <div className="romantic-form-group">
+                    <label className="romantic-form-label">Something You Want To Tell Me</label>
+                    <textarea 
+                      className="romantic-form-input romantic-form-textarea" 
+                      value={personalMessage} 
+                      onChange={(e) => setPersonalMessage(e.target.value)} 
+                      placeholder="Whisper a sweet secret or message here..."
+                    />
+                  </div>
+
+                  <button type="submit" className="form-continue-btn">
+                    Continue Our Journey ❤️
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* STAGE 2: PANDA NOTIFICATION PAGE */}
+            {appStage === 'notification' && (
+              <div className="proposal-main-container">
+                <span className="tagline-badge">Message From Center Stage ✨</span>
+                
+                <div className="panda-centerpiece">
+                  <div className="panda-character">
+                    <svg viewBox="0 0 320 380" className={`panda-svg ${isBlinking ? 'blinking' : ''}`}>
+                      <defs>
+                        <radialGradient id="pandaFur" cx="50%" cy="40%" r="60%">
+                          <stop offset="0%" stopColor="#ffffff"/><stop offset="85%" stopColor="#f0e6ed"/><stop offset="100%" stopColor="#e2d4de"/>
+                        </radialGradient>
+                        <linearGradient id="pandaBlack" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#2d1b2d"/><stop offset="100%" stopColor="#160818"/>
+                        </linearGradient>
+                        <radialGradient id="blushGradient" cx="50%" cy="50%" r="50%">
+                          <stop offset="0%" stopColor="#ff758f" stopOpacity="0.8"/><stop offset="100%" stopColor="#ff758f" stopOpacity="0"/>
+                        </radialGradient>
+                      </defs>
+                      <ellipse cx="160" cy="365" rx="100" ry="14" fill="rgba(25, 3, 20, 0.45)"/>
+                      
+                      <g className="panda-ears">
+                        <ellipse cx="78" cy="95" rx="34" ry="34" fill="url(#pandaBlack)" className="ear-left"/>
+                        <ellipse cx="78" cy="95" rx="20" ry="20" fill="#ff758f" opacity="0.4"/>
+                        <ellipse cx="242" cy="95" rx="34" ry="34" fill="url(#pandaBlack)" className="ear-right"/>
+                        <ellipse cx="242" cy="95" rx="20" ry="20" fill="#ff758f" opacity="0.4"/>
+                      </g>
+
+                      <g className="panda-feet">
+                        <ellipse cx="95" cy="340" rx="32" ry="22" fill="url(#pandaBlack)"/>
+                        <ellipse cx="225" cy="340" rx="32" ry="22" fill="url(#pandaBlack)"/>
+                      </g>
+
+                      <ellipse cx="160" cy="250" rx="105" ry="95" fill="url(#pandaFur)"/>
+                      <path d="M 68 215 C 68 180, 252 180, 252 215 C 252 270, 210 275, 160 275 C 110 275, 68 270, 68 215 Z" fill="url(#pandaBlack)"/>
+                      <ellipse cx="160" cy="275" rx="68" ry="55" fill="url(#pandaFur)"/>
+
+                      <ellipse cx="160" cy="148" rx="88" ry="76" fill="url(#pandaFur)"/>
+                      <ellipse cx="118" cy="145" rx="25" ry="30" transform="rotate(-15 118 145)" fill="url(#pandaBlack)"/>
+                      <ellipse cx="202" cy="145" rx="25" ry="30" transform="rotate(15 202 145)" fill="url(#pandaBlack)"/>
+                      
+                      <g className="eyes-normal">
+                        <circle cx="122" cy="144" r="14" fill="#1b0818"/>
+                        <circle cx="120" cy="140" r="5" fill="#ffffff"/>
+                        <circle cx="198" cy="144" r="14" fill="#1b0818"/>
+                        <circle cx="196" cy="140" r="5" fill="#ffffff"/>
+                      </g>
+
+                      <g className="eyelids">
+                        <ellipse cx="118" cy="145" rx="24" ry="2" fill="url(#pandaBlack)" className="eyelid"/>
+                        <ellipse cx="202" cy="145" rx="24" ry="2" fill="url(#pandaBlack)" className="eyelid"/>
+                      </g>
+
+                      <ellipse cx="96" cy="168" rx="18" ry="12" fill="url(#blushGradient)" className="blush"/>
+                      <ellipse cx="224" cy="168" rx="18" ry="12" fill="url(#blushGradient)" className="blush"/>
+                      <ellipse cx="160" cy="166" rx="24" ry="18" fill="#ffffff" opacity="0.9"/>
+                      <path d="M 152 158 C 152 154, 168 154, 168 158 C 168 165, 160 170, 160 170 Z" fill="#2d132c"/>
+                      <path d="M 153 170 Q 160 175 167 170" stroke="#2d132c" strokeWidth="2.5" fill="none"/>
+                      
+                      <ellipse cx="62" cy="255" rx="22" ry="16" transform="rotate(25 62 255)" fill="url(#pandaBlack)"/>
+                      <ellipse cx="258" cy="255" rx="22" ry="16" transform="rotate(-25 258 255)" fill="url(#pandaBlack)"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="notification-board-wrapper">
+                  <div className="notify-board-text">
+                    {notifyStep === 0 && <span>"I Don't Care About Any Of That ❤️"</span>}
+                    {notifyStep === 1 && <span className="notify-btn-fade-in">"Because No Matter What..."</span>}
+                    {notifyStep === 2 && <span className="notify-btn-fade-in">"I Like You For Who You Are ❤️"</span>}
+                    {notifyStep === 3 && <span className="notify-btn-fade-in">"And That's More Than Enough For Me 💕"</span>}
+                  </div>
+                  
+                  {showNotifyBtn && (
+                    <div className="notify-btn-fade-in">
+                      <button 
+                        onClick={() => setAppStage('proposal')} 
+                        className="form-continue-btn"
+                        style={{ marginTop: '0.8rem' }}
+                      >
+                        One More Thing ❤️
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+              </div>
+            )}
+
+            {/* STAGE 3: FINAL PROPOSAL PAGE */}
+            {appStage === 'proposal' && (
+              <div className="proposal-main-container">
+                <span className="tagline-badge">For Eternity... 💍</span>
+
+                <div className="panda-centerpiece">
+                  <div className={`panda-character ${pandaState === 'happy' ? 'excited-jump' : ''}`}>
+                    <svg viewBox="0 0 320 380" className={`panda-svg ${isBlinking ? 'blinking' : ''}`}>
+                      <defs>
+                        <radialGradient id="pandaFur" cx="50%" cy="40%" r="60%">
+                          <stop offset="0%" stopColor="#ffffff"/><stop offset="85%" stopColor="#f0e6ed"/><stop offset="100%" stopColor="#e2d4de"/>
+                        </radialGradient>
+                        <linearGradient id="pandaBlack" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#2d1b2d"/><stop offset="100%" stopColor="#160818"/>
+                        </linearGradient>
+                        <radialGradient id="blushGradient" cx="50%" cy="50%" r="50%">
+                          <stop offset="0%" stopColor="#ff758f" stopOpacity="0.8"/><stop offset="100%" stopColor="#ff758f" stopOpacity="0"/>
+                        </radialGradient>
+                      </defs>
+                      <ellipse cx="160" cy="365" rx="100" ry="14" fill="rgba(25, 3, 20, 0.45)"/>
+                      
+                      <g className="panda-ears">
+                        <ellipse cx="78" cy="95" rx="34" ry="34" fill="url(#pandaBlack)"/>
+                        <ellipse cx="242" cy="95" rx="34" ry="34" fill="url(#pandaBlack)"/>
+                      </g>
+
+                      <ellipse cx="95" cy="340" rx="32" ry="22" fill="url(#pandaBlack)"/>
+                      <ellipse cx="225" cy="340" rx="32" ry="22" fill="url(#pandaBlack)"/>
+
+                      <ellipse cx="160" cy="250" rx="105" ry="95" fill="url(#pandaFur)"/>
+                      <path d="M 68 215 C 68 180, 252 180, 252 215 C 252 270, 210 275, 160 275 C 110 275, 68 270, 68 215 Z" fill="url(#pandaBlack)"/>
+                      <ellipse cx="160" cy="275" rx="68" ry="55" fill="url(#pandaFur)"/>
+
+                      <ellipse cx="160" cy="148" rx="88" ry="76" fill="url(#pandaFur)"/>
+                      <ellipse cx="118" cy="145" rx="25" ry="30" transform="rotate(-15 118 145)" fill="url(#pandaBlack)"/>
+                      <ellipse cx="202" cy="145" rx="25" ry="30" transform="rotate(15 202 145)" fill="url(#pandaBlack)"/>
+                      
+                      {pandaState === 'idle' ? (
+                        <g className="eyes-normal">
+                          <circle cx="122" cy="144" r="14" fill="#1b0818"/>
+                          <circle cx="120" cy="140" r="5" fill="#ffffff"/>
+                          <circle cx="198" cy="144" r="14" fill="#1b0818"/>
+                          <circle cx="196" cy="140" r="5" fill="#ffffff"/>
+                        </g>
+                      ) : (
+                        <g className="eyes-excited">
+                          <path d="M 122 135 C 122 130, 114 128, 114 136 C 114 144, 122 152, 122 152 Z" fill="#ff2a6d" transform="scale(1.3) translate(-27 -38)"/>
+                          <path d="M 198 135 C 198 130, 190 128, 190 136 C 190 144, 198 152, 198 152 Z" fill="#ff2a6d" transform="scale(1.3) translate(-44 -38)"/>
+                        </g>
+                      )}
+
+                      <g className="eyelids">
+                        <ellipse cx="118" cy="145" rx="24" ry="2" fill="url(#pandaBlack)" className="eyelid"/>
+                        <ellipse cx="202" cy="145" rx="24" ry="2" fill="url(#pandaBlack)" className="eyelid"/>
+                      </g>
+
+                      <ellipse cx="96" cy="168" rx="18" ry="12" fill="url(#blushGradient)" className="blush"/>
+                      <ellipse cx="224" cy="168" rx="18" ry="12" fill="url(#blushGradient)" className="blush"/>
+                      <ellipse cx="160" cy="166" rx="24" ry="18" fill="#ffffff" opacity="0.9"/>
+                      <path d="M 152 158 C 152 154, 168 154, 168 158 C 168 165, 160 170, 160 170 Z" fill="#2d132c"/>
+                      
+                      {pandaState === 'idle' ? (
+                        <path d="M 153 170 Q 160 175 167 170" stroke="#2d132c" strokeWidth="2.5" fill="none"/>
+                      ) : (
+                        <path d="M 151 169 Q 160 182 169 169 Z" fill="#ff4d6d" stroke="#2d132c" strokeWidth="2"/>
+                      )}
+
+                      <ellipse cx="62" cy="255" rx="22" ry="16" transform="rotate(25 62 255)" fill="url(#pandaBlack)"/>
+                      <ellipse cx="258" cy="255" rx="22" ry="16" transform="rotate(-25 258 255)" fill="url(#pandaBlack)"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="proposal-card-interactive">
+                  <p style={{ fontFamily: 'var(--font-romantic-script)', fontSize: '1.4rem', color: '#ffb3c1', marginBottom: '0.2rem' }}>
+                    Dearest {partnerName} 💕
+                  </p>
+
+                  <h1 className="big-proposal-question">
+                    Will You Be Mine Forever, {partnerName}? ❤️
+                  </h1>
+
+                  <p className="only-one-answer-subtitle">
+                    You Only Have One Correct Answer 😘
+                  </p>
+
+                  <div className="love-meter-container">
+                    <div className="love-meter-header">
+                      <span>Love Meter Commitment</span>
+                      <span className="count-badge">YES {yesCount} / 7</span>
+                    </div>
+                    <div className="love-meter-track">
+                      <div 
+                        className="love-meter-fill"
+                        style={{ width: `${(yesCount / 7) * 100}%` }}
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div className="buttons-arena">
+                    <button 
+                      ref={yesBtnRef}
+                      onClick={handleYesClick}
+                      className="btn-yes-luxury pulse-anim"
+                    >
+                      <span>❤️</span>
+                      <span>YES</span>
+                    </button>
+
+                    <button 
+                      ref={noBtnRef}
+                      onMouseEnter={evadeNoButton}
+                      onTouchStart={evadeNoButton}
+                      onClick={evadeNoButton}
+                      className={`btn-no-evasive ${noButtonPos ? 'is-running' : ''}`}
+                      style={noButtonPos ? { left: `${noButtonPos.x}px`, top: `${noButtonPos.y}px` } : {}}
+                    >
+                      <span>💔</span>
+                      <span>NO</span>
+                    </button>
+                  </div>
+
+                  <div className="corner-flora corner-top-left">🌸</div>
+                  <div className="corner-flora corner-top-right">🌸</div>
+                  <div className="corner-flora corner-bottom-left">✨</div>
+                  <div className="corner-flora corner-bottom-right">✨</div>
+
+                </div>
+              </div>
+            )}
+
+            {/* STAGE 4 - 7: ULTIMATE CINEMATIC ENDING FLOW (NO CARDS / NO PANELS / NO BOXES) */}
+            {appStage.startsWith('finale_') && (
+              <div className={`finale-cinematic-stage ${appStage === 'finale_opening' || appStage === 'finale_messages' ? 'stage-open' : ''}`}>
+                
+                {/* Stage 2 & 3: Character walking and meeting */}
+                {(appStage === 'finale_walk' || appStage === 'finale_formation') && (
+                  <div className={`silhouettes-arena ${appStage === 'finale_formation' ? 'fade-characters' : ''}`} style={{ transition: 'opacity 1.5s ease' }}>
+                    
+                    {/* Boy Silhouette carrying left half-heart */}
+                    <div className="silhouette silhouette-boy">
+                      {appStage === 'finale_walk' && <span className="heart-half-carry boy-half">🤍</span>}
+                      <svg viewBox="0 0 100 180" width="80" height="150" className="couple-svg-path">
+                        <circle cx="50" cy="30" r="16" />
+                        <path d="M 32 54 L 68 54 L 62 100 L 62 180 H 52 L 52 120 L 48 120 L 48 180 H 38 L 38 100 Z" />
+                        <path d="M 34 56 Q 16 65 42 85" stroke="#ffffff" strokeWidth="8" strokeLinecap="round" fill="none" />
+                      </svg>
+                    </div>
+
+                    {/* Girl Silhouette carrying right half-heart */}
+                    <div className="silhouette silhouette-girl">
+                      {appStage === 'finale_walk' && <span className="heart-half-carry girl-half">🤍</span>}
+                      <svg viewBox="0 0 100 180" width="80" height="150" className="couple-svg-path">
+                        <circle cx="50" cy="30" r="16" />
+                        <path d="M 34 54 H 66 L 74 110 L 60 110 L 56 180 H 44 L 40 110 L 26 110 Z" />
+                        <path d="M 66 56 Q 84 65 58 85" stroke="#ffffff" strokeWidth="8" strokeLinecap="round" fill="none" />
+                        <path d="M 50 14 Q 45 4 36 10" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" fill="none" />
+                      </svg>
+                    </div>
+
+                  </div>
+                )}
+
+                {/* Stage 3: Pulse pure white connected heart (silhouettes stay visible for a few seconds) */}
+                {appStage === 'finale_formation' && (
+                  <div className="joined-heart-container">
+                    <span className="joined-heart">🤍</span>
+                  </div>
+                )}
+
+                {/* Stage 4: Only the white heart remains in center (silhouettes faded out completely) */}
+                {appStage === 'finale_disappearance' && (
+                  <div className="joined-heart-container">
+                    <span className="joined-heart">🤍</span>
+                  </div>
+                )}
+
+                {/* Stage 5: Split Heart opening like petals doors */}
+                {appStage === 'finale_opening' && (
+                  <div className="joined-heart-container">
+                    <span className="heart-split-left heart-open-left">🤍</span>
+                    <span className="heart-split-right heart-open-right">🤍</span>
+                  </div>
+                )}
+
+                {/* Stage 6 & 7: Cinematic Typewriter Messages & final names display (No card wrapper) */}
+                {appStage === 'finale_messages' && (
+                  <div className="cinematic-titles-box">
+                    
+                    {/* Opened split heart petals continue to frame the message */}
+                    <div className="joined-heart-container" style={{ position: 'absolute', zIndex: 1, pointerEvents: 'none', opacity: 0.35 }}>
+                      <span className="heart-split-left heart-open-left">🤍</span>
+                      <span className="heart-split-right heart-open-right">🤍</span>
+                    </div>
+
+                    <h2 className="cinematic-message-1" style={{ position: 'relative', zIndex: 10 }}>
+                      Our Love Life Starts Now ❤️
+                    </h2>
+                    
+                    <p className="cinematic-message-2" style={{ position: 'relative', zIndex: 10 }}>
+                      It's Never Going To End ❤️
+                    </p>
+
+                    <p className="cinematic-message-3" style={{ position: 'relative', zIndex: 10 }}>
+                      Forever & Always ❤️
+                    </p>
+
+                    {/* ALWAYS Jayakumar + Entered Partner Name (30% smaller, text shadow, Handwriting style) */}
+                    <div className="couple-names-badge" style={{ position: 'relative', zIndex: 10 }}>
+                      Jayakumar ❤️ {partnerName}
+                    </div>
+
+                    <div className="cinematic-footer" style={{ position: 'relative', zIndex: 10 }}>
+                      Created With Love, Only For You ❤️
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            )}
+
+          </main>
+
+          {/* Escape notifications */}
+          {escapeMessage && (
+            <div className="escape-toast-bubble" style={{ left: `${escapeMsgPos.x}px`, top: `${escapeMsgPos.y}px` }}>
+              {escapeMessage}
+            </div>
+          )}
+
+          {/* Floating chimes */}
+          {floatingMessages.map(msg => (
+            <div key={msg.id} className="floating-love-toast" style={{ left: `${msg.x}px`, top: `${msg.y}px` }}>
+              {msg.text}
+            </div>
+          ))}
+
+        </div>
+      );
+    }
+
+    // Render React Root
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<ProposalApp />);
+  </script>
+</body>
+</html>

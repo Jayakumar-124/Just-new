@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>A Special Surprise Just For You ❤️</title>
+  
+  <!-- Romantic Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Dreamy Background Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- Interactive Floating Hearts & Sparkles Canvas -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Floating Audio / Music Player Widget -->
+  <header class="top-nav">
+    <div class="brand-subtle">
+      <span class="sparkle-icon">✨</span>
+      <span class="brand-text">Forever & Always</span>
+    </div>
+    
+    <div class="music-controls-container" id="musicControlsContainer">
+      <button id="musicToggleBtn" class="music-pill" aria-label="Toggle Romantic Background Music" title="Click to play romantic music">
+        <div class="music-visualizer" id="musicVisualizer">
+          <span class="bar bar-1"></span>
+          <span class="bar bar-2"></span>
+          <span class="bar bar-3"></span>
+          <span class="bar bar-4"></span>
+        </div>
+        <span class="music-label" id="musicLabel">Play Music 🎵</span>
+      </button>
+      <input 
+        type="range"
+        id="musicVolumeSlider"
+        class="music-volume-slider"
+        min="0"
+        max="1"
+        step="0.05"
+        value="0.5"
+        title="Adjust Music Volume"
+      />
+    </div>
+  </header>
+
+  <!-- Main Proposal Container -->
+  <main class="proposal-wrapper">
+
+    <!-- ================= STAGE 1: HERO & TO MY QUEEN ================= -->
+    <section id="stage1" class="stage-section active">
+      <div class="romantic-header">
+        <span class="tagline-badge">A Heartfelt Surprise ✨</span>
+        <h1 class="romantic-title">To My Queen ❤️</h1>
+        <p class="romantic-subtitle">This Little World Was Made Only For You ✨</p>
+      </div>
+
+      <!-- Panda & Heart Centerpiece -->
+      <div class="panda-centerpiece" id="pandaCenterpiece">
+        
+        <!-- Floating mini hearts around panda -->
+        <div class="floating-hearts-cluster">
+          <span class="cluster-heart h1">💖</span>
+          <span class="cluster-heart h2">✨</span>
+          <span class="cluster-heart h3">💕</span>
+          <span class="cluster-heart h4">🌸</span>
+          <span class="cluster-heart h5">💗</span>
+          <span class="cluster-heart h6">✨</span>
+        </div>
+
+        <!-- SVG Handcrafted Animated Panda Holding a Heart Board -->
+        <div class="panda-character" id="pandaCharacter">
+          <svg viewBox="0 0 320 380" class="panda-svg" id="pandaSvg" aria-label="Cute animated panda holding a heart board">
+            <defs>
+              <radialGradient id="pandaFur" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="85%" stop-color="#f0e6ed"/>
+                <stop offset="100%" stop-color="#e2d4de"/>
+              </radialGradient>
+              <linearGradient id="pandaBlack" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2d1b2d"/>
+                <stop offset="100%" stop-color="#160818"/>
+              </linearGradient>
+              <radialGradient id="blushGradient" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff758f" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#ff758f" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur"/>
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+              </filter>
+            </defs>
+
+            <!-- Shadow on ground -->
+            <ellipse cx="160" cy="365" rx="100" ry="14" fill="rgba(25, 3, 20, 0.45)" class="ground-shadow"/>
+
+            <!-- Panda Ears -->
+            <g class="panda-ears">
+              <ellipse cx="78" cy="95" rx="34" ry="34" fill="url(#pandaBlack)" class="ear ear-left"/>
+              <ellipse cx="78" cy="95" rx="20" ry="20" fill="#ff758f" opacity="0.4"/>
+              
+              <ellipse cx="242" cy="95" rx="34" ry="34" fill="url(#pandaBlack)" class="ear ear-right"/>
+              <ellipse cx="242" cy="95" rx="20" ry="20" fill="#ff758f" opacity="0.4"/>
+            </g>
+
+            <!-- Panda Feet -->
+            <g class="panda-feet">
+              <ellipse cx="95" cy="340" rx="32" ry="22" fill="url(#pandaBlack)"/>
+              <ellipse cx="95" cy="336" rx="18" ry="12" fill="#ff758f" opacity="0.35"/>
+              <ellipse cx="225" cy="340" rx="32" ry="22" fill="url(#pandaBlack)"/>
+              <ellipse cx="225" cy="336" rx="18" ry="12" fill="#ff758f" opacity="0.35"/>
+            </g>
+
+            <!-- Panda Body -->
+            <g class="panda-body-group">
+              <ellipse cx="160" cy="250" rx="105" ry="95" fill="url(#pandaFur)"/>
+              <path d="M 68 215 C 68 180, 252 180, 252 215 C 252 270, 210 275, 160 275 C 110 275, 68 270, 68 215 Z" fill="url(#pandaBlack)"/>
+              <ellipse cx="160" cy="275" rx="68" ry="55" fill="url(#pandaFur)"/>
+            </g>
+
+            <!-- Panda Head -->
+            <g class="panda-head-group">
+              <ellipse cx="160" cy="148" rx="88" ry="76" fill="url(#pandaFur)"/>
+
+              <!-- Eye Patches -->
+              <ellipse cx="118" cy="145" rx="25" ry="30" transform="rotate(-15 118 145)" fill="url(#pandaBlack)" class="eye-patch"/>
+              <ellipse cx="202" cy="145" rx="25" ry="30" transform="rotate(15 202 145)" fill="url(#pandaBlack)" class="eye-patch"/>
+
+              <!-- Eyes Normal -->
+              <g class="eyes-normal" id="eyesNormal">
+                <circle cx="122" cy="144" r="14" fill="#1b0818" class="pupil-left"/>
+                <circle cx="120" cy="140" r="5" fill="#ffffff"/>
+                <circle cx="126" cy="147" r="2.5" fill="#ffffff"/>
+                <circle cx="198" cy="144" r="14" fill="#1b0818" class="pupil-right"/>
+                <circle cx="196" cy="140" r="5" fill="#ffffff"/>
+                <circle cx="202" cy="147" r="2.5" fill="#ffffff"/>
+              </g>
+
+              <!-- Heart Pupils (Excited) -->
+              <g class="eyes-excited" id="eyesExcited" style="display: none;">
+                <path d="M 122 135 C 122 130, 114 128, 114 136 C 114 144, 122 152, 122 152 C 122 152, 130 144, 130 136 C 130 128, 122 130, 122 135 Z" fill="#ff2a6d" transform="scale(1.3) translate(-27 -38)"/>
+                <path d="M 198 135 C 198 130, 190 128, 190 136 C 190 144, 198 152, 198 152 C 198 152, 206 144, 206 136 C 206 128, 198 130, 198 135 Z" fill="#ff2a6d" transform="scale(1.3) translate(-44 -38)"/>
+              </g>
+
+              <!-- Cute Eyelids for Blinking -->
+              <g class="eyelids" id="eyelids">
+                <ellipse cx="118" cy="145" rx="24" ry="2" fill="url(#pandaBlack)" class="eyelid eyelid-left"/>
+                <ellipse cx="202" cy="145" rx="24" ry="2" fill="url(#pandaBlack)" class="eyelid eyelid-right"/>
+              </g>
+
+              <!-- Blushing Cheeks -->
+              <ellipse cx="96" cy="168" rx="18" ry="12" fill="url(#blushGradient)" class="blush blush-left"/>
+              <ellipse cx="224" cy="168" rx="18" ry="12" fill="url(#blushGradient)" class="blush blush-right"/>
+
+              <!-- Snout & Nose -->
+              <ellipse cx="160" cy="166" rx="24" ry="18" fill="#ffffff" opacity="0.9"/>
+              <path d="M 152 158 C 152 154, 168 154, 168 158 C 168 165, 160 170, 160 170 C 160 170, 152 165, 152 158 Z" fill="#2d132c"/>
+              <ellipse cx="157" cy="158" rx="2.5" ry="1.5" fill="#ffffff" opacity="0.8"/>
+
+              <!-- Smile / Mouth -->
+              <path d="M 153 170 Q 160 175 167 170" stroke="#2d132c" stroke-width="2.5" stroke-linecap="round" fill="none" class="mouth" id="pandaMouth"/>
+              <path d="M 151 169 Q 160 182 169 169 Z" fill="#ff4d6d" stroke="#2d132c" stroke-width="2" class="mouth-open" id="pandaMouthOpen" style="display: none;"/>
+            </g>
+
+            <!-- Glowing Heart Board Backing -->
+            <path d="M 160 185 C 120 120, 20 170, 45 255 C 65 320, 160 365, 160 365 C 160 365, 255 320, 275 255 C 300 170, 200 120, 160 185 Z" fill="rgba(255, 77, 109, 0.4)" filter="url(#softGlow)" transform="scale(0.85) translate(28 32)"/>
+            
+            <!-- Panda Paws Holding the Board -->
+            <g class="panda-paws">
+              <ellipse cx="62" cy="255" rx="22" ry="16" transform="rotate(25 62 255)" fill="url(#pandaBlack)" class="paw paw-left"/>
+              <circle cx="58" cy="252" r="4" fill="#ff758f" opacity="0.4"/>
+              <ellipse cx="258" cy="255" rx="22" ry="16" transform="rotate(-25 258 255)" fill="url(#pandaBlack)" class="paw paw-right"/>
+              <circle cx="262" cy="252" r="4" fill="#ff758f" opacity="0.4"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- The Glowing Enter Button Container (In place of name input board) -->
+        <div class="heart-board-container" id="heartBoardContainer">
+          <div class="heart-board-glass">
+            <div class="board-inner">
+              <div class="heart-badge-icon">💖</div>
+              <p class="board-prompt-label">Click below to enter my world</p>
+              
+              <button id="continueBtn" class="continue-btn" aria-label="Enter surprise site">
+                <span class="btn-text">Yes, I Am In ❤️</span>
+                <div class="btn-shimmer"></div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= STAGE 2: PASSWORD VERIFICATION PAGE ================= -->
+    <section id="stage2" class="stage-section">
+      <div class="reveal-card-container">
+        
+        <div class="love-letter-card" id="loveLetterCard">
+          <div class="wax-seal">
+            <span class="seal-icon">🗝️</span>
+          </div>
+
+          <div class="card-content">
+            <span class="card-tagline">Security Verification</span>
+
+            <h2 class="personalized-heading" style="font-size: 2.2rem; margin-bottom: 0.8rem;">
+              Only Soundharya Knows The Secret ❤️
+            </h2>
+
+            <form id="passwordForm" class="name-entry-form" onsubmit="return false;">
+              <div class="input-wrapper">
+                <span class="input-icon">🔐</span>
+                <input 
+                  type="password" 
+                  id="passwordInput" 
+                  class="romantic-input" 
+                  placeholder="Enter The Secret Password, Soundharya ❤️" 
+                  autocomplete="off"
+                  maxlength="12"
+                  pattern="[0-9]*" 
+                  inputmode="numeric"
+                  required
+                />
+                <div class="input-glow-line"></div>
+              </div>
+
+              <!-- Wrong Password Message Hint -->
+              <div class="error-hint" id="passwordErrorHint">
+                <span>Oops, Try Again ❤️</span>
+              </div>
+
+              <button type="submit" id="verifyBtn" class="journey-btn">
+                <span class="journey-btn-glow"></span>
+                <span class="journey-btn-content">
+                  <span class="journey-icon">🌹</span>
+                  <span class="journey-text" id="verifyBtnText">Verify Secret</span>
+                  <span class="journey-heart">❤️</span>
+                </span>
+              </button>
+            </form>
+
+          </div>
+
+          <!-- Decorative Floral Corners -->
+          <div class="corner-flora corner-top-left">🌸</div>
+          <div class="corner-flora corner-top-right">🌸</div>
+          <div class="corner-flora corner-bottom-left">✨</div>
+          <div class="corner-flora corner-bottom-right">✨</div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fullscreen Transition Curtain -->
+  <div class="transition-curtain" id="transitionCurtain">
+    <div class="curtain-heart">💖</div>
+    <p class="curtain-text">Opening Our Love Story...</p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
